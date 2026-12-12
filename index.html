@@ -50,22 +50,31 @@
     :root {
       --bg-cream: #FAF7F2;
       --forest: #1B362D;
+      --forest-deep: #0F241D;
       --gold: #C5A059;
+      --gold-foil: linear-gradient(135deg, #B38B3F 0%, #F3E5AB 24%, #C5A059 52%, #8C6A28 76%, #EAD28E 100%);
       --charcoal: #2C2C2C;
     }
 
     body {
-      background-color: #EFECE5;
+      background:
+        radial-gradient(ellipse at 50% 4%, rgba(197, 160, 89, 0.17), transparent 34rem),
+        radial-gradient(ellipse at 95% 58%, rgba(27, 54, 45, 0.08), transparent 32rem),
+        #EFECE5;
       color: var(--charcoal);
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* Textura sutil de papel de algodón / papelería fina */
+    /* Textura de papel sin filtros SVG costosos */
     .paper-texture {
       background-color: var(--bg-cream);
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.038'/%3E%3C/svg%3E");
+      background-image:
+        radial-gradient(rgba(179, 139, 63, 0.075) 0.55px, transparent 0.75px),
+        radial-gradient(rgba(44, 44, 44, 0.035) 0.45px, transparent 0.7px);
+      background-size: 7px 7px, 11px 11px;
+      background-position: 0 0, 3px 4px;
     }
 
     /* Borde doble de papelería de lujo */
@@ -84,17 +93,22 @@
     /* Animaciones suaves de entrada */
     .reveal-item {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
     .reveal-item.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
+      will-change: auto;
     }
 
     /* Transición del sobre inicial */
     #envelope-overlay {
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(197, 160, 89, 0.15), transparent 30rem),
+        linear-gradient(145deg, #0F241D, #1B362D 55%, #10251E);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #envelope-overlay.is-opened {
       opacity: 0;
@@ -102,9 +116,67 @@
       pointer-events: none;
     }
 
+    .envelope-card {
+      isolation: isolate;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.055), transparent 42%),
+        linear-gradient(155deg, #1B362D 0%, #132720 100%);
+      border-color: rgba(224, 194, 125, 0.72);
+      box-shadow: 0 35px 90px rgba(0,0,0,0.46), 0 8px 24px rgba(0,0,0,0.24), inset 0 1px rgba(255,255,255,0.12);
+      perspective: 1000px;
+    }
+    .envelope-art {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .envelope-flap {
+      position: absolute;
+      z-index: 2;
+      inset: 0 0 auto;
+      height: 54%;
+      background: linear-gradient(155deg, #25473A, #193329 82%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: 50% 0;
+      transform: rotateX(0);
+      backface-visibility: hidden;
+      transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.25, 1);
+    }
+    .envelope-pocket {
+      position: absolute;
+      z-index: 2;
+      inset: 36% 0 0;
+      background: linear-gradient(155deg, rgba(31, 62, 50, 0.97), #142920 82%);
+      clip-path: polygon(0 100%, 0 0, 50% 58%, 100% 0, 100% 100%);
+      border-top: 1px solid rgba(197, 160, 89, 0.28);
+    }
+    .envelope-card::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 8%;
+      width: 84%;
+      height: 1px;
+      background: var(--gold-foil);
+      opacity: 0.7;
+    }
+    #envelope-overlay.is-opening .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-card > :not(.envelope-art):not(.absolute) {
+      position: relative;
+      z-index: 3;
+    }
+    .envelope-card > .absolute { z-index: 3; }
+
     /* Sello lacrado */
     .wax-seal {
-      background: radial-gradient(circle at 32% 30%, #DFC48D 0%, #C5A059 42%, #9A7837 85%, #785B25 100%);
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,0.46), transparent 20%),
+        radial-gradient(circle at 32% 30%, #DFC48D 0%, #C5A059 42%, #9A7837 85%, #785B25 100%);
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
     }
     .wax-seal-wrapper:hover .wax-seal {
@@ -174,6 +246,51 @@
     }
     .ticket-notch-left { left: -10px; }
     .ticket-notch-right { right: -10px; }
+
+    .gold-foil {
+      background: var(--gold-foil);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .dark-glow {
+      background-image:
+        radial-gradient(ellipse at 5% 0%, rgba(230, 184, 106, 0.12), transparent 48%),
+        radial-gradient(ellipse at 100% 100%, rgba(197, 160, 89, 0.09), transparent 43%);
+    }
+    .ticket-card {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(230, 184, 106, 0.13), transparent 65%),
+        linear-gradient(145deg, #1B362D, #10241D);
+      box-shadow: 0 22px 40px -24px rgba(15, 36, 29, 0.7), 0 7px 18px rgba(27, 54, 45, 0.16), inset 0 1px rgba(255,255,255,0.08);
+    }
+    .countdown-tile {
+      background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(250,247,242,0.64));
+      box-shadow: 0 10px 24px -16px rgba(27,54,45,0.5), inset 0 1px rgba(255,255,255,0.9);
+    }
+    .countdown-number {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .countdown-number.tick {
+      transform: translateY(-2px);
+      opacity: 0.72;
+    }
+    .rsvp-form-card {
+      box-shadow: 0 22px 42px -30px rgba(27,54,45,0.48), 0 4px 14px rgba(197,160,89,0.08), inset 0 1px rgba(255,255,255,0.9);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center py-0 sm:py-8 px-0 sm:px-4 selection:bg-gold/25 selection:text-forest">
@@ -214,7 +331,15 @@
     </div>
 
     <!-- Tarjeta del sobre -->
-    <div class="relative w-full max-w-[460px] bg-forest border border-gold/40 rounded-sm p-8 sm:p-12 text-center shadow-2xl overflow-hidden">
+    <div class="envelope-card relative w-full max-w-[460px] border rounded-sm p-8 sm:p-12 text-center overflow-hidden">
+      <div class="envelope-art" aria-hidden="true">
+        <span class="envelope-flap"></span>
+        <span class="envelope-pocket"></span>
+        <svg class="absolute top-4 right-4 w-16 h-16 text-gold/45" viewBox="0 0 64 64" fill="none">
+          <path d="M56 8C39 11 25 22 17 42M48 13l-1 10m-9-6 8 4m-18 5-1 10m-9-6 8 4m-12 8-1 9m-8-6 8 4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          <circle cx="17" cy="42" r="2" fill="currentColor"/>
+        </svg>
+      </div>
       <!-- Marco interior fino -->
       <div class="absolute inset-3 border border-gold/25 pointer-events-none"></div>
 
@@ -277,21 +402,26 @@
     class="relative w-full max-w-[540px] paper-texture shadow-editorial sm:rounded-sm overflow-hidden border-x sm:border border-gold/25 opacity-0 transition-opacity duration-700"
   >
     <!-- 1. ENCABEZADO EDITORIAL EN VERDE BOSQUE -->
-    <header class="relative bg-forest text-cream px-6 sm:px-10 pt-14 pb-12 text-center luxury-frame">
+    <header class="relative bg-forest dark-glow text-cream px-6 sm:px-10 pt-14 pb-12 text-center luxury-frame overflow-hidden">
+      <svg class="absolute -right-5 top-6 w-32 h-32 text-gold/35 pointer-events-none" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <path d="M116 10C83 20 57 45 38 91M101 18l-3 19m-18-9 17 8M75 39l-2 18m-16-9 15 8M51 61l-2 17m-15-8 14 7M35 83l-1 17m-14-8 13 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M38 91C33 78 28 70 17 66m22 13c6-11 13-16 25-18m-40 7c-5-7-10-10-18-11m30 30c-6-4-10-5-17-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="38" cy="91" r="2.2" fill="currentColor"/>
+      </svg>
       <!-- Ornamento floral/estrella superior -->
       <div class="reveal-item flex items-center justify-center gap-3 mb-6" style="transition-delay: 100ms;">
-        <span class="h-px w-10 bg-gold/50"></span>
+        <span class="h-px w-10 bg-gradient-to-r from-transparent via-gold to-gold/60"></span>
         <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
           <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
         </svg>
-        <span class="h-px w-10 bg-gold/50"></span>
+        <span class="h-px w-10 bg-gradient-to-l from-transparent via-gold to-gold/60"></span>
       </div>
 
       <p class="reveal-item text-[11px] uppercase tracking-[0.26em] text-gold font-medium mb-4" style="transition-delay: 180ms;">
         Tercer Día de la Novena &amp; Acción de Gracias
       </p>
 
-      <h1 class="reveal-item font-serif text-[2rem] sm:text-[2.45rem] leading-[1.18] font-medium text-cream tracking-tight" style="transition-delay: 260ms;">
+      <h1 class="reveal-item font-serif text-[2rem] sm:text-[2.45rem] leading-[1.18] font-medium gold-foil tracking-tight" style="transition-delay: 260ms;">
         ✨ ¡Unidos en fe, amor y gratitud! ✨
       </h1>
 
@@ -325,7 +455,23 @@
 
     <!-- 3. TARJETA DE COORDENADAS (DISEÑO BOLETO EDITORIAL) -->
     <section class="px-6 sm:px-10 py-4 reveal-item" style="transition-delay: 720ms;">
-      <div class="relative bg-forest text-cream rounded-sm border border-gold/55 p-7 sm:p-8 shadow-lg overflow-hidden">
+      <div class="ticket-card relative bg-forest text-cream rounded-sm border border-gold/55 p-7 sm:p-8 overflow-hidden">
+        <svg class="absolute top-3 left-3 w-8 h-8 text-gold/75" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 14V3h11M3 3l9 9m6-6 3 3m-6 0 3 3m-6 0 3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="3" cy="3" r="1" fill="currentColor"/>
+        </svg>
+        <svg class="absolute top-3 right-3 w-8 h-8 text-gold/75 -scale-x-100" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 14V3h11M3 3l9 9m6-6 3 3m-6 0 3 3m-6 0 3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="3" cy="3" r="1" fill="currentColor"/>
+        </svg>
+        <svg class="absolute bottom-3 left-3 w-8 h-8 text-gold/75 -scale-y-100" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 14V3h11M3 3l9 9m6-6 3 3m-6 0 3 3m-6 0 3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="3" cy="3" r="1" fill="currentColor"/>
+        </svg>
+        <svg class="absolute bottom-3 right-3 w-8 h-8 text-gold/75 -scale-x-100 -scale-y-100" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 14V3h11M3 3l9 9m6-6 3 3m-6 0 3 3m-6 0 3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="3" cy="3" r="1" fill="currentColor"/>
+        </svg>
         <!-- Muescas sutiles tipo boleto -->
         <span class="ticket-notch-left" aria-hidden="true"></span>
         <span class="ticket-notch-right" aria-hidden="true"></span>
@@ -396,20 +542,20 @@
 
       <!-- Cajas del contador -->
       <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 max-w-[400px] mx-auto">
-        <div class="border border-gold/50 bg-white/55 rounded-sm py-3 px-1 shadow-sm">
-          <span id="cd-days" class="block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
+        <div class="countdown-tile border border-gold/55 rounded-sm py-3 px-1">
+          <span id="cd-days" class="countdown-number block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
           <span class="block mt-1.5 text-[10px] uppercase tracking-[0.16em] text-charcoal/65">Días</span>
         </div>
-        <div class="border border-gold/50 bg-white/55 rounded-sm py-3 px-1 shadow-sm">
-          <span id="cd-hours" class="block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
+        <div class="countdown-tile border border-gold/55 rounded-sm py-3 px-1">
+          <span id="cd-hours" class="countdown-number block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
           <span class="block mt-1.5 text-[10px] uppercase tracking-[0.16em] text-charcoal/65">Horas</span>
         </div>
-        <div class="border border-gold/50 bg-white/55 rounded-sm py-3 px-1 shadow-sm">
-          <span id="cd-minutes" class="block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
+        <div class="countdown-tile border border-gold/55 rounded-sm py-3 px-1">
+          <span id="cd-minutes" class="countdown-number block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
           <span class="block mt-1.5 text-[10px] uppercase tracking-[0.16em] text-charcoal/65">Min</span>
         </div>
-        <div class="border border-gold/50 bg-white/55 rounded-sm py-3 px-1 shadow-sm">
-          <span id="cd-seconds" class="block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
+        <div class="countdown-tile border border-gold/55 rounded-sm py-3 px-1">
+          <span id="cd-seconds" class="countdown-number block font-serif text-3xl sm:text-[2.1rem] text-forest leading-none font-medium">00</span>
           <span class="block mt-1.5 text-[10px] uppercase tracking-[0.16em] text-charcoal/65">Seg</span>
         </div>
       </div>
@@ -425,7 +571,10 @@
     <!-- Separador ornamental -->
     <div class="px-10 py-4 flex items-center justify-center gap-4">
       <span class="h-px flex-1 bg-gradient-to-r from-transparent to-gold/45"></span>
-      <i data-lucide="sparkles" class="w-4 h-4 text-gold/80"></i>
+      <svg class="w-6 h-6 text-gold/85" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2c1.2 4.1 2.8 6.1 7 7-4.2 1.1-5.8 2.8-7 7-1.1-4.2-2.8-5.9-7-7 4.2-.9 5.8-2.9 7-7Z" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M19 16c.5 1.7 1.2 2.4 3 3-1.8.5-2.5 1.2-3 3-.5-1.8-1.2-2.5-3-3 1.8-.6 2.5-1.3 3-3Z" fill="currentColor"/>
+      </svg>
       <span class="h-px flex-1 bg-gradient-to-l from-transparent to-gold/45"></span>
     </div>
 
@@ -440,7 +589,7 @@
         </p>
       </div>
 
-      <form id="rsvp-form" novalidate class="space-y-6 bg-white/55 border border-gold/35 rounded-sm p-6 sm:p-8 shadow-sm">
+      <form id="rsvp-form" novalidate class="rsvp-form-card space-y-6 bg-white/55 border border-gold/45 rounded-sm p-6 sm:p-8">
         <!-- 1. Nombre completo -->
         <div>
           <label for="guest-name" class="block text-xs uppercase tracking-[0.16em] text-forest font-semibold mb-2">
@@ -567,7 +716,7 @@
     </section>
 
     <!-- PIE DE PÁGINA -->
-    <footer class="bg-forest text-cream/75 px-6 py-7 text-center border-t border-gold/30">
+    <footer class="bg-forest dark-glow text-cream/75 px-6 py-7 text-center border-t border-gold/30">
       <p class="font-serif italic text-lg text-gold-light mb-1">
         ¡Los esperamos con los brazos abiertos!
       </p>
@@ -823,6 +972,7 @@
       function initGoldParticles() {
         const canvas = document.getElementById("gold-particles");
         const ctx = canvas.getContext("2d");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         let particles = [];
         const count = window.innerWidth < 640 ? 18 : 28;
 
@@ -837,18 +987,23 @@
           particles.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            r: Math.random() * 1.8 + 0.6,
+            r: Math.random() * 1.8 + 0.45,
             vx: (Math.random() - 0.5) * 0.25,
             vy: -(Math.random() * 0.35 + 0.12),
-            alpha: Math.random() * 0.35 + 0.12
+            alpha: Math.random() * 0.22 + 0.06,
+            depth: Math.random()
           });
         }
 
         function animate() {
+          if (document.hidden) {
+            requestAnimationFrame(animate);
+            return;
+          }
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           particles.forEach((p) => {
-            p.x += p.vx;
-            p.y += p.vy;
+            p.x += p.vx * (0.45 + p.depth);
+            p.y += p.vy * (0.45 + p.depth);
             if (p.y < -10) {
               p.y = canvas.height + 10;
               p.x = Math.random() * canvas.width;
@@ -870,6 +1025,8 @@
       // 3. APERTURA DEL SOBRE Y REVELACIÓN EDITORIAL
       // =========================================================
       openBtn.addEventListener("click", () => {
+        if (envelopeOverlay.classList.contains("is-opening")) return;
+
         // Iniciar música navideña al instante del clic
         try {
           musicEngine.start();
@@ -878,9 +1035,8 @@
           console.warn("Audio no disponible en este navegador:", err);
         }
 
-        // Ocultar sobre suavemente
-        envelopeOverlay.classList.add("is-opened");
-        invitationMain.classList.remove("opacity-0");
+        // Abrir la solapa antes de revelar el papel de invitación
+        envelopeOverlay.classList.add("is-opening");
 
         // Mostrar botón de audio
         audioToggleBtn.classList.remove("hidden");
@@ -889,22 +1045,26 @@
         // Activar partículas doradas sutiles
         initGoldParticles();
 
-        // Revelar elementos con fade-up escalonado y observer al hacer scroll
-        setTimeout(() => {
-          envelopeOverlay.style.display = "none";
-          const revealItems = document.querySelectorAll(".reveal-item");
+        window.setTimeout(() => {
+          envelopeOverlay.classList.add("is-opened");
+          invitationMain.classList.remove("opacity-0");
 
-          const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-              }
-            });
-          }, { threshold: 0.08 });
+          window.setTimeout(() => {
+            envelopeOverlay.style.display = "none";
+            const revealItems = document.querySelectorAll(".reveal-item");
 
-          revealItems.forEach((el) => observer.observe(el));
-        }, 420);
+            const observer = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.08 });
+
+            revealItems.forEach((el) => observer.observe(el));
+          }, 850);
+        }, 900);
       });
 
       // =========================================================
@@ -917,6 +1077,8 @@
       const elHours = document.getElementById("cd-hours");
       const elMinutes = document.getElementById("cd-minutes");
       const elSeconds = document.getElementById("cd-seconds");
+      const countdownElements = [elDays, elHours, elMinutes, elSeconds];
+      const previousCountdown = ["", "", "", ""];
 
       function padZero(num) {
         return String(num).padStart(2, "0");
@@ -937,10 +1099,18 @@
         const minutes = Math.floor((diff / (1000 * 60)) % 60);
         const seconds = Math.floor((diff / 1000) % 60);
 
-        elDays.textContent = padZero(days);
-        elHours.textContent = padZero(hours);
-        elMinutes.textContent = padZero(minutes);
-        elSeconds.textContent = padZero(seconds);
+        [days, hours, minutes, seconds].forEach((value, index) => {
+          const nextValue = padZero(value);
+          if (previousCountdown[index] !== nextValue) {
+            const element = countdownElements[index];
+            element.classList.add("tick");
+            element.textContent = nextValue;
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => element.classList.remove("tick"));
+            });
+            previousCountdown[index] = nextValue;
+          }
+        });
       }
 
       updateCountdown();
